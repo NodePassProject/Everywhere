@@ -86,6 +86,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             self.startPathMonitor()
 
             completionHandler(nil)
+            TunnelWidgets.reloadControls()
         }
     }
 
@@ -98,6 +99,7 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
             lock.lock(); defer { lock.unlock() }
             guard !didComplete else { return }
             didComplete = true
+            TunnelWidgets.reloadControls()
             completionHandler()
         }
 

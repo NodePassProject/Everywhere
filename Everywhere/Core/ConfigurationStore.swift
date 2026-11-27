@@ -5,6 +5,7 @@
 //  Created by NodePassProject on 5/2/26.
 //
 
+import AppIntents
 import Combine
 import CoreData
 import Foundation
@@ -15,7 +16,10 @@ final class ConfigurationStore: ObservableObject {
     @Published private(set) var configurations: [Configuration] = []
 
     @Published var selectedCore: CoreType {
-        didSet { EVCore.setSelectedCore(selectedCore) }
+        didSet {
+            EVCore.setSelectedCore(selectedCore)
+            TunnelWidgets.reload()
+        }
     }
 
     @Published private(set) var activeIDByCoreType: [CoreType: UUID] = [:]
@@ -55,6 +59,7 @@ final class ConfigurationStore: ObservableObject {
             }
         }
         if changed { persistActiveMap() }
+        publishEntities()
     }
 
     @discardableResult
@@ -78,6 +83,7 @@ final class ConfigurationStore: ObservableObject {
 
     func update(_ cfg: Configuration, name: String? = nil, type: CoreType? = nil, content: String? = nil) {
         let oldType = cfg.coreType
+        let renamed = name != nil && name != cfg.name
         if let name { cfg.name = name }
         if let newType = type, newType != oldType {
             cfg.coreType = newType
@@ -95,6 +101,7 @@ final class ConfigurationStore: ObservableObject {
         cfg.updatedAt = Date()
         save()
         objectWillChange.send()
+        if renamed || cfg.coreType != oldType { publishEntities() }
     }
 
     func delete(_ cfg: Configuration) {
@@ -116,6 +123,57 @@ final class ConfigurationStore: ObservableObject {
         persistActiveMap()
     }
 
+    func configuration(id: UUID) -> Configuration? {
+        configurations.first { $0.id == id }
+    }
+
+    func isActive(_ cfg: Configuration) -> Bool {
+        activeIDByCoreType[cfg.coreType] == cfg.id
+    }
+
+    private func publishEntities() {
+        EverywhereShortcuts.updateAppShortcutParameters()
+        ConfigurationIndexer.sync(configurations, activeIDs: Set(activeIDByCoreType.values))
+        TunnelWidgets.reload()
+    }
+
+    // MARK: - Subscriptions
+
+    nonisolated enum SubscriptionError: LocalizedError {
+        case notSubscribed
+        case http(Int)
+        case invalidEncoding
+
+        var errorDescription: String? {
+            switch self {
+            case .notSubscribed: return String(localized: "This configuration has no subscription URL.")
+            case .http(let code): return String(localized: "Server returned HTTP \(code).")
+            case .invalidEncoding: return String(localized: "Response is not valid UTF-8 text.")
+            }
+        }
+    }
+
+    nonisolated static func fetchConfig(from url: URL, timeout: TimeInterval = 60) async throws -> String {
+        var request = URLRequest(url: url, timeoutInterval: timeout)
+        request.setValue("Everywhere/1.0 Clash/1.11.0", forHTTPHeaderField: "User-Agent")
+        let (data, response) = try await URLSession.shared.data(for: request)
+        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
+            throw SubscriptionError.http(http.statusCode)
+        }
+        guard let content = String(data: data, encoding: .utf8) else {
+            throw SubscriptionError.invalidEncoding
+        }
+        return content
+    }
+
+    func refreshSubscription(_ cfg: Configuration, timeout: TimeInterval = 60) async throws {
+        guard let raw = cfg.sourceURL, let url = URL(string: raw) else {
+            throw SubscriptionError.notSubscribed
+        }
+        let content = try await Self.fetchConfig(from: url, timeout: timeout)
+        update(cfg, content: content)
+    }
+
     // MARK: - Persistence helpers
 
     private func save() {
@@ -132,6 +190,7 @@ final class ConfigurationStore: ObservableObject {
             acc[kv.key.rawValue] = kv.value.uuidString
         }
         EVCore.setActiveByCoreType(dict)
+        TunnelWidgets.reload()
     }
 
     private func loadActiveMap() {

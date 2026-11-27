@@ -12,10 +12,11 @@ struct HomeView: View {
     @ObservedObject private var appState = AppState.shared
     @ObservedObject private var tunnel = TunnelManager.shared
     @ObservedObject private var store = ConfigurationStore.shared
+    @ObservedObject private var router = AppRouter.shared
     @State private var coreSwitchBlocked = false
 
     var body: some View {
-        NavigationView {
+        NavigationStack(path: $router.homePath) {
             Form {
                 Section {
                     Toggle(isOn: tunnelToggleBinding) {
@@ -74,9 +75,7 @@ struct HomeView: View {
                 }
 
                 Section {
-                    NavigationLink {
-                        ConfigurationsView()
-                    } label: {
+                    NavigationLink(value: HomeRoute.configurations) {
                         HStack {
                             Text("Configurations")
                                 .fixedSize()
@@ -96,6 +95,16 @@ struct HomeView: View {
                 }
             }
             .navigationTitle("Home")
+            .navigationDestination(for: HomeRoute.self) { route in
+                switch route {
+                case .configurations:
+                    ConfigurationsView()
+                case .editor(let id):
+                    if let configuration = store.configuration(id: id) {
+                        ConfigEditorScreen(configuration: configuration)
+                    }
+                }
+            }
             .onChange(of: appState.dashboardEnabled) { _ in
                 Task { await tunnel.reconnect() }
             }
@@ -114,7 +123,6 @@ struct HomeView: View {
                 Text(message)
             }
         }
-        .navigationViewStyle(.stack)
     }
 
     private var errorAlertBinding: Binding<Bool> {

@@ -22,9 +22,7 @@ struct ConfigurationsView: View {
     var body: some View {
         List {
             ForEach(store.configurationsForSelectedCore) { config in
-                NavigationLink {
-                    ConfigEditorScreen(configuration: config)
-                } label: {
+                NavigationLink(value: HomeRoute.editor(config.id)) {
                     row(for: config)
                 }
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -225,7 +223,7 @@ struct ConfigurationsView: View {
         Task {
             defer { Task { @MainActor in isDownloading = false } }
             do {
-                let content = try await fetchConfig(from: url)
+                let content = try await ConfigurationStore.fetchConfig(from: url)
                 let name = extractRemarks(from: content, fallbackUrl: url)
                 store.create(name: name, type: core, content: content, sourceURL: url.absoluteString)
             } catch {
@@ -235,38 +233,16 @@ struct ConfigurationsView: View {
     }
 
     private func updateSubscription(_ config: Configuration) {
-        guard let raw = config.sourceURL, let url = URL(string: raw) else { return }
+        guard config.sourceURL != nil else { return }
         isDownloading = true
         Task {
             defer { Task { @MainActor in isDownloading = false } }
             do {
-                let content = try await fetchConfig(from: url)
-                store.update(config, content: content)
+                try await store.refreshSubscription(config)
             } catch {
                 importErrorMessage = error.localizedDescription
             }
         }
-    }
-
-    private func fetchConfig(from url: URL) async throws -> String {
-        var request = URLRequest(url: url)
-        request.setValue("Everywhere/1.0 Clash/1.11.0", forHTTPHeaderField: "User-Agent")
-        let (data, response) = try await URLSession.shared.data(for: request)
-        if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
-            throw NSError(
-                domain: "EverywhereDownload",
-                code: http.statusCode,
-                userInfo: [NSLocalizedDescriptionKey: "Server returned HTTP \(http.statusCode)."]
-            )
-        }
-        guard let content = String(data: data, encoding: .utf8) else {
-            throw NSError(
-                domain: "EverywhereDownload",
-                code: -1,
-                userInfo: [NSLocalizedDescriptionKey: "Response is not valid UTF-8 text."]
-            )
-        }
-        return content
     }
 
     private func derivedName(from url: URL) -> String {

@@ -1,0 +1,297 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "${applicationName} status" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName} status",
+              "Is ${applicationName} connected"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Статус ${applicationName}",
+              "Подключен ли ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "${applicationName}状态",
+              "${applicationName}连接了吗"
+            ]
+          }
+        }
+      }
+    },
+    "Connect ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Connect ${applicationName}",
+              "Start ${applicationName} tunnel",
+              "Turn on ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Подключить ${applicationName}",
+              "Запустить туннель ${applicationName}",
+              "Включить ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "连接${applicationName}",
+              "打开${applicationName}隧道",
+              "启动${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Disconnect ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Disconnect ${applicationName}",
+              "Stop ${applicationName} tunnel",
+              "Turn off ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Отключить ${applicationName}",
+              "Остановить туннель ${applicationName}",
+              "Выключить ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "断开${applicationName}",
+              "关闭${applicationName}隧道",
+              "停止${applicationName}"
+            ]
+          }
+        }
+      }
+    },
+    "Select ${applicationName} proxy" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Select ${applicationName} proxy",
+              "Switch ${applicationName} proxy"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Выбрать прокси в ${applicationName}",
+              "Сменить прокси в ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "选择${applicationName}代理",
+              "切换${applicationName}代理"
+            ]
+          }
+        }
+      }
+    },
+    "Set ${applicationName} outbound mode" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Set ${applicationName} outbound mode",
+              "Set ${applicationName} outbound mode to ${mode}",
+              "Switch ${applicationName} to ${mode} mode"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Задать режим исходящего трафика в ${applicationName}",
+              "Задать режим исходящего трафика ${mode} в ${applicationName}",
+              "Переключить ${applicationName} в режим ${mode}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "设置${applicationName}出站模式",
+              "把${applicationName}出站模式设为${mode}",
+              "把${applicationName}切换到${mode}模式"
+            ]
+          }
+        }
+      }
+    },
+    "Switch ${applicationName} configuration" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Switch ${applicationName} configuration",
+              "Switch ${applicationName} configuration to ${configuration}",
+              "Use ${configuration} in ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Сменить конфигурацию ${applicationName}",
+              "Сменить конфигурацию ${applicationName} на ${configuration}",
+              "Использовать ${configuration} в ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "切换${applicationName}配置",
+              "把${applicationName}配置切换到${configuration}",
+              "在${applicationName}中使用${configuration}"
+            ]
+          }
+        }
+      }
+    },
+    "Switch ${applicationName} core" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Switch ${applicationName} core",
+              "Switch ${applicationName} core to ${core}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Сменить ядро ${applicationName}",
+              "Сменить ядро ${applicationName} на ${core}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "切换${applicationName}核心",
+              "把${applicationName}核心切换到${core}"
+            ]
+          }
+        }
+      }
+    },
+    "Toggle ${applicationName}" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Toggle ${applicationName}",
+              "Toggle ${applicationName} tunnel"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Переключить ${applicationName}",
+              "Переключить туннель ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "切换${applicationName}开关",
+              "切换${applicationName}隧道"
+            ]
+          }
+        }
+      }
+    },
+    "Update ${applicationName} subscription" : {
+      "localizations" : {
+        "en" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Update ${applicationName} subscription",
+              "Update ${configuration} in ${applicationName}"
+            ]
+          }
+        },
+        "ru" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "Обновить подписку ${applicationName}",
+              "Обновить ${configuration} в ${applicationName}"
+            ]
+          }
+        },
+        "zh-Hans" : {
+          "stringSet" : {
+            "state" : "translated",
+            "values" : [
+              "更新${applicationName}订阅",
+              "在${applicationName}中更新${configuration}"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.1"
+}

@@ -11,6 +11,7 @@ struct ContentView: View {
     @ObservedObject private var tunnel = TunnelManager.shared
     @ObservedObject private var store = ConfigurationStore.shared
     @ObservedObject private var appState = AppState.shared
+    @ObservedObject private var router = AppRouter.shared
 
     private var showsDashboard: Bool {
         tunnel.coreRunning && appState.dashboardEnabled && !appState.dashboardHidden
@@ -21,12 +22,14 @@ struct ContentView: View {
             if showsDashboard {
                 DashboardView(core: store.selectedCore, configID: store.active?.id)
             } else {
-                TabView {
+                TabView(selection: $router.tab) {
                     HomeView()
                         .tabItem { Label("Home", systemImage: "house.fill") }
+                        .tag(AppRouter.Tab.home)
 
                     SettingsView()
                         .tabItem { Label("Settings", systemImage: "gearshape") }
+                        .tag(AppRouter.Tab.settings)
                 }
             }
         }

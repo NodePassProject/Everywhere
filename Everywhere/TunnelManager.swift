@@ -17,8 +17,10 @@ final class TunnelManager: ObservableObject {
     @Published private(set) var coreRunning: Bool = false
     @Published private(set) var lastError: String?
     @Published private(set) var pendingReconnect: Bool = false
+    private(set) var isInstalled: Bool = false
     private var manager: NETunnelProviderManager?
     private var statusObserver: AnyCancellable?
+    private var loadTask: Task<Void, Never>?
     
     private var didConnect: Bool = false
     
@@ -28,16 +30,22 @@ final class TunnelManager: ObservableObject {
 
     private init() {
         setupStatusObserver()
-        Task { await reload() }
+        loadTask = Task { await reload() }
+    }
+
+    func ensureLoaded() async {
+        await loadTask?.value
     }
 
     func reload() async {
         do {
             let managers = try await NETunnelProviderManager.loadAllFromPreferences()
-            let m = managers.first(where: {
+            let installed = managers.first(where: {
                 ($0.protocolConfiguration as? NETunnelProviderProtocol)?.providerBundleIdentifier == EVCore.Identifier.networkExtension
-            }) ?? managers.first ?? NETunnelProviderManager()
+            }) ?? managers.first
+            let m = installed ?? NETunnelProviderManager()
             self.manager = m
+            self.isInstalled = installed != nil
             self.status = m.connection.status
             self.isReady = true
             if m.connection.status == .connected {
@@ -57,19 +65,83 @@ final class TunnelManager: ObservableObject {
         }
         do {
             if on {
-                didConnect = false
-                let m = try await ensureManager(
-                    coreType: configuration.coreType,
-                    configID: configuration.id
-                )
-                try m.connection.startVPNTunnel()
+                try await start(configuration: configuration)
             } else {
-                pendingReconnect = false
-                try await disableTunnel()
+                try await stop()
             }
             lastError = nil
         } catch {
             lastError = error.localizedDescription
+        }
+    }
+
+    func start(configuration: Configuration) async throws {
+        didConnect = false
+        let m = try await ensureManager(
+            coreType: configuration.coreType,
+            configID: configuration.id
+        )
+        try m.connection.startVPNTunnel()
+    }
+
+    func stop() async throws {
+        pendingReconnect = false
+        try await disableTunnel()
+    }
+
+    // MARK: - Awaitable control
+
+    nonisolated enum ControlError: LocalizedError {
+        case failed(String?)
+        case timedOut
+
+        var errorDescription: String? {
+            switch self {
+            case .failed(let message): return message ?? String(localized: "The tunnel failed to connect.")
+            case .timedOut: return String(localized: "The tunnel did not respond in time.")
+            }
+        }
+    }
+
+    var runningConfigurationID: UUID? {
+        guard status.isActive,
+              let proto = manager?.protocolConfiguration as? NETunnelProviderProtocol,
+              let raw = proto.providerConfiguration?["configID"] as? String else { return nil }
+        return UUID(uuidString: raw)
+    }
+
+    func connectAndWait(configuration: Configuration, timeout: TimeInterval = 25) async throws {
+        await ensureLoaded()
+        var sawActive = status.isActive
+        if !sawActive {
+            lastError = nil
+            try await start(configuration: configuration)
+        }
+        let started = Date()
+        while Date().timeIntervalSince(started) < timeout {
+            switch status {
+            case .connected:
+                if coreRunning { return }
+                sawActive = true
+            case .connecting, .reasserting, .disconnecting:
+                sawActive = true
+            default:
+                if sawActive || Date().timeIntervalSince(started) > 5 {
+                    throw ControlError.failed(lastError)
+                }
+            }
+            try await Task.sleep(nanoseconds: 100_000_000)
+        }
+        throw ControlError.timedOut
+    }
+
+    func disconnectAndWait(timeout: TimeInterval = 15) async throws {
+        await ensureLoaded()
+        try await stop()
+        let started = Date()
+        while status.isActive {
+            guard Date().timeIntervalSince(started) < timeout else { throw ControlError.timedOut }
+            try await Task.sleep(nanoseconds: 100_000_000)
         }
     }
     
@@ -179,38 +251,12 @@ final class TunnelManager: ObservableObject {
 
     private func ensureManager(coreType: CoreType, configID: UUID) async throws -> NETunnelProviderManager {
         let m = manager ?? NETunnelProviderManager()
-        let proto = (m.protocolConfiguration as? NETunnelProviderProtocol) ?? NETunnelProviderProtocol()
-        proto.providerBundleIdentifier = EVCore.Identifier.networkExtension
-        proto.serverAddress = "Everywhere"
-        proto.providerConfiguration = [
-            "coreType": coreType.rawValue,
-            "configID": configID.uuidString
-        ]
-        proto.includeAllNetworks = AppState.shared.tunnelIncludeAllNetworks
-        proto.excludeLocalNetworks = !AppState.shared.tunnelIncludeLocalNetworks
-        if #available(iOS 16.4, *) {
-            proto.excludeCellularServices = !AppState.shared.tunnelIncludeCellularServices
-        }
-        if #available(iOS 17.0, *) {
-            proto.excludeAPNs = !AppState.shared.tunnelIncludeAPNs
-        }
-        m.protocolConfiguration = proto
-        m.localizedDescription = EVCore.Identifier.tunnelDescription
-        m.isEnabled = true
-
-        if AppState.shared.alwaysOnEnabled {
-            let rule = NEOnDemandRuleConnect()
-            rule.interfaceTypeMatch = .any
-            m.onDemandRules = [rule]
-            m.isOnDemandEnabled = true
-        } else {
-            m.onDemandRules = nil
-            m.isOnDemandEnabled = false
-        }
+        TunnelProfile.apply(coreType: coreType, configID: configID, to: m)
 
         try await m.saveToPreferences()
         try await m.loadFromPreferences()
         manager = m
+        isInstalled = true
         return m
     }
     
@@ -235,6 +281,7 @@ final class TunnelManager: ObservableObject {
                 self.status = connection.status
                 self.scheduleTransitionTimeout(for: connection.status)
                 self.trackConnectFailures(previous: previous, current: connection.status)
+                if !connection.status.isTransitioning { TunnelWidgets.reload() }
                 if connection.status == .connected {
                     self.didConnect = true
                     self.queryCoreStatus()
@@ -322,15 +369,5 @@ nonisolated private final class ResumeGate: @unchecked Sendable {
         if claimed { return false }
         claimed = true
         return true
-    }
-}
-
-extension NEVPNStatus {
-    var isTransitioning: Bool {
-        self == .connecting || self == .disconnecting || self == .reasserting
-    }
-
-    var isActive: Bool {
-        self == .connected || isTransitioning
     }
 }
