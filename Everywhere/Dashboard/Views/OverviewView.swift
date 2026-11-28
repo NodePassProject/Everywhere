@@ -8,12 +8,12 @@
 import SwiftUI
 
 struct OverviewView: View {
-    @ObservedObject var model: OverviewModel
+    let model: OverviewModel
     let core: CoreType
 
-    @ObservedObject private var tunnel = TunnelManager.shared
-    @ObservedObject private var appState = AppState.shared
-    @ObservedObject private var store = ConfigurationStore.shared
+    private let tunnel = TunnelManager.shared
+    private let appState = AppState.shared
+    private let store = ConfigurationStore.shared
     @State private var showsOutboundTraffic = false
 
     var body: some View {
@@ -89,7 +89,7 @@ struct OverviewView: View {
         }
         .navigationTitle("Overview")
         .toolbar {
-            ToolbarItem(placement: .navigationBarLeading) {
+            ToolbarItem(placement: .topBarLeading) {
                 Button {
                     appState.dashboardHidden = true
                 } label: {
@@ -97,7 +97,7 @@ struct OverviewView: View {
                 }
                 .accessibilityLabel("Go Back")
             }
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     Button(role: .destructive) {
                         Task { await tunnel.setEnabled(false, configuration: store.active) }
@@ -111,13 +111,19 @@ struct OverviewView: View {
                 .accessibilityLabel("Stop VPN")
             }
         }
-        .alert(item: $model.notice) { notice in
-            Alert(
-                title: Text(notice.isError ? "Something went wrong" : "Done"),
-                message: Text(notice.message),
-                dismissButton: .default(Text("OK"))
-            )
+        .alert(
+            model.notice?.isError == true ? "Something went wrong" : "Done",
+            isPresented: noticeBinding,
+            presenting: model.notice
+        ) { _ in
+            Button("OK", role: .cancel) {}
+        } message: { notice in
+            Text(notice.message)
         }
+    }
+
+    private var noticeBinding: Binding<Bool> {
+        Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })
     }
 
     // MARK: Traffic
@@ -367,7 +373,7 @@ struct DNSQueryView: View {
                 TextField("example.com", text: $name)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
-                    .disableAutocorrection(true)
+                    .autocorrectionDisabled()
                     .submitLabel(.search)
                     .onSubmit(query)
                 Picker("Record Type", selection: $type) {

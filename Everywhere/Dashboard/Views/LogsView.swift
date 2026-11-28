@@ -9,7 +9,7 @@ import SwiftUI
 import UIKit
 
 struct LogsView: View {
-    @ObservedObject var model: LogsModel
+    let model: LogsModel
 
     @State private var searchText = ""
 
@@ -43,7 +43,7 @@ struct LogsView: View {
         .navigationTitle("Logs")
         .searchable(text: $searchText)
         .toolbar {
-            ToolbarItemGroup(placement: .navigationBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
                     model.isPaused.toggle()
                 } label: {

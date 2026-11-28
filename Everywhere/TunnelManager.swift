@@ -5,28 +5,29 @@
 //  Created by NodePassProject on 5/2/26.
 //
 
-import Combine
 import Foundation
 import NetworkExtension
+import Observation
 
-final class TunnelManager: ObservableObject {
+@Observable
+final class TunnelManager {
     static let shared = TunnelManager()
 
-    @Published private(set) var status: NEVPNStatus = .disconnected
-    @Published private(set) var isReady: Bool = false
-    @Published private(set) var coreRunning: Bool = false
-    @Published private(set) var lastError: String?
-    @Published private(set) var pendingReconnect: Bool = false
+    private(set) var status: NEVPNStatus = .disconnected
+    private(set) var isReady: Bool = false
+    private(set) var coreRunning: Bool = false
+    private(set) var lastError: String?
+    private(set) var pendingReconnect: Bool = false
     private(set) var isInstalled: Bool = false
     private var manager: NETunnelProviderManager?
-    private var statusObserver: AnyCancellable?
-    private var loadTask: Task<Void, Never>?
-    
-    private var didConnect: Bool = false
-    
-    private var transitionTimeoutTask: Task<Void, Never>?
-    private var reconnectTask: Task<Void, Never>?
-    private static let transitionTimeoutNanos: UInt64 = 30 * 1_000_000_000
+    @ObservationIgnored private var statusTask: Task<Void, Never>?
+    @ObservationIgnored private var loadTask: Task<Void, Never>?
+
+    @ObservationIgnored private var didConnect: Bool = false
+
+    @ObservationIgnored private var transitionTimeoutTask: Task<Void, Never>?
+    @ObservationIgnored private var reconnectTask: Task<Void, Never>?
+    private static let transitionTimeout: Duration = .seconds(30)
 
     private init() {
         setupStatusObserver()
@@ -130,7 +131,7 @@ final class TunnelManager: ObservableObject {
                     throw ControlError.failed(lastError)
                 }
             }
-            try await Task.sleep(nanoseconds: 100_000_000)
+            try await Task.sleep(for: .milliseconds(100))
         }
         throw ControlError.timedOut
     }
@@ -141,7 +142,7 @@ final class TunnelManager: ObservableObject {
         let started = Date()
         while status.isActive {
             guard Date().timeIntervalSince(started) < timeout else { throw ControlError.timedOut }
-            try await Task.sleep(nanoseconds: 100_000_000)
+            try await Task.sleep(for: .milliseconds(100))
         }
     }
     
@@ -159,7 +160,7 @@ final class TunnelManager: ObservableObject {
     func reconnectSoon() {
         reconnectTask?.cancel()
         reconnectTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: 800_000_000)
+            try? await Task.sleep(for: .milliseconds(800))
             guard !Task.isCancelled else { return }
             await self?.reconnect()
         }
@@ -270,32 +271,34 @@ final class TunnelManager: ObservableObject {
     }
 
     private func setupStatusObserver() {
-        statusObserver = NotificationCenter.default
-            .publisher(for: .NEVPNStatusDidChange)
-            .compactMap { $0.object as? NEVPNConnection }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] connection in
-                guard let self else { return }
-                guard connection === self.manager?.connection else { return }
-                let previous = self.status
-                self.status = connection.status
-                self.scheduleTransitionTimeout(for: connection.status)
-                self.trackConnectFailures(previous: previous, current: connection.status)
-                if !connection.status.isTransitioning { TunnelWidgets.reload() }
-                if connection.status == .connected {
-                    self.didConnect = true
-                    self.queryCoreStatus()
-                } else {
-                    self.coreRunning = false
-                    if (connection.status == .disconnected || connection.status == .invalid)
-                        && self.pendingReconnect {
-                        self.pendingReconnect = false
-                        if let active = ConfigurationStore.shared.active {
-                            Task { await self.setEnabled(true, configuration: active) }
-                        }
-                    }
+        statusTask = Task { [weak self] in
+            for await notification in NotificationCenter.default.notifications(named: .NEVPNStatusDidChange) {
+                guard let connection = notification.object as? NEVPNConnection else { continue }
+                self?.handleStatusChange(of: connection)
+            }
+        }
+    }
+
+    private func handleStatusChange(of connection: NEVPNConnection) {
+        guard connection === manager?.connection else { return }
+        let previous = status
+        status = connection.status
+        scheduleTransitionTimeout(for: connection.status)
+        trackConnectFailures(previous: previous, current: connection.status)
+        if !connection.status.isTransitioning { TunnelWidgets.reload() }
+        if connection.status == .connected {
+            didConnect = true
+            queryCoreStatus()
+        } else {
+            coreRunning = false
+            if (connection.status == .disconnected || connection.status == .invalid)
+                && pendingReconnect {
+                pendingReconnect = false
+                if let active = ConfigurationStore.shared.active {
+                    Task { await setEnabled(true, configuration: active) }
                 }
             }
+        }
     }
     
     private func trackConnectFailures(previous: NEVPNStatus, current: NEVPNStatus) {
@@ -314,12 +317,9 @@ final class TunnelManager: ObservableObject {
         transitionTimeoutTask = nil
         guard status.isTransitioning else { return }
         transitionTimeoutTask = Task { [weak self] in
-            try? await Task.sleep(nanoseconds: Self.transitionTimeoutNanos)
-            guard !Task.isCancelled, let self else { return }
-            await MainActor.run {
-                guard self.status.isTransitioning else { return }
-                Task { await self.forceReset() }
-            }
+            try? await Task.sleep(for: Self.transitionTimeout)
+            guard !Task.isCancelled, let self, self.status.isTransitioning else { return }
+            Task { await self.forceReset() }
         }
     }
     
@@ -346,7 +346,7 @@ final class TunnelManager: ObservableObject {
             else { return }
             let running = json["running"] as? Bool ?? true
             let error = json["error"] as? String
-            DispatchQueue.main.async {
+            Task { @MainActor in
                 guard self.status == .connected else { return }
                 if running {
                     self.coreRunning = true

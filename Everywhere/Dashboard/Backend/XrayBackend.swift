@@ -199,7 +199,7 @@ nonisolated final class XrayBackend: DashboardBackend, @unchecked Sendable {
                 do {
                     while !Task.isCancelled {
                         if let value = try await poll() { continuation.yield(value) }
-                        try await Task.sleep(nanoseconds: 1_000_000_000)
+                        try await Task.sleep(for: .seconds(1))
                     }
                     continuation.finish()
                 } catch {

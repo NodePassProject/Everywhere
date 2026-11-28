@@ -27,7 +27,7 @@ enum TunnelSwitchError: Error, CustomLocalizedStringResourceConvertible {
 
 @MainActor
 enum TunnelSwitch {
-    private static let pollNanos: UInt64 = 200_000_000
+    private static let pollInterval: Duration = .milliseconds(200)
 
     static func set(_ on: Bool) async throws {
         guard let manager = try await TunnelProfile.loadInstalled() else {
@@ -63,7 +63,7 @@ enum TunnelSwitch {
             } else if sawActive || Date().timeIntervalSince(started) > 3 {
                 throw TunnelSwitchError.failed
             }
-            try await Task.sleep(nanoseconds: pollNanos)
+            try await Task.sleep(for: pollInterval)
         }
     }
 
@@ -79,7 +79,7 @@ enum TunnelSwitch {
     private static func wait(upTo seconds: TimeInterval, until done: () -> Bool) async throws {
         let started = Date()
         while !done(), Date().timeIntervalSince(started) < seconds {
-            try await Task.sleep(nanoseconds: pollNanos)
+            try await Task.sleep(for: pollInterval)
         }
     }
 }

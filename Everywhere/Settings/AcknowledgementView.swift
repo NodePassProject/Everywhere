@@ -18,7 +18,7 @@ struct AcknowledgementView: View {
                     Spacer()
                     Text(item.license)
                         .font(.caption)
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 }
             }
         }

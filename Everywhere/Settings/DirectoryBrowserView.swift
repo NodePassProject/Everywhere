@@ -21,7 +21,7 @@ struct DirectoryBrowserView: View {
             Section {
                 if entries.isEmpty {
                     Text("No items")
-                        .foregroundColor(.secondary)
+                        .foregroundStyle(.secondary)
                 } else {
                     ForEach(entries) { entry in
                         row(for: entry)
@@ -46,7 +46,7 @@ struct DirectoryBrowserView: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 EditButton()
             }
         }
@@ -85,7 +85,7 @@ struct DirectoryBrowserView: View {
                     if let size = entry.formattedSize {
                         Text(size)
                             .font(.caption)
-                            .foregroundColor(.secondary)
+                            .foregroundStyle(.secondary)
                     }
                 }
             } icon: {

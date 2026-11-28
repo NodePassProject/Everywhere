@@ -6,23 +6,24 @@
 //
 
 import AppIntents
-import Combine
 import CoreData
 import Foundation
+import Observation
 
-final class ConfigurationStore: ObservableObject {
+@Observable
+final class ConfigurationStore {
     static let shared = ConfigurationStore()
 
-    @Published private(set) var configurations: [Configuration] = []
+    private(set) var configurations: [Configuration] = []
 
-    @Published var selectedCore: CoreType {
+    var selectedCore: CoreType {
         didSet {
             EVCore.setSelectedCore(selectedCore)
             TunnelWidgets.reload()
         }
     }
 
-    @Published private(set) var activeIDByCoreType: [CoreType: UUID] = [:]
+    private(set) var activeIDByCoreType: [CoreType: UUID] = [:]
 
     var active: Configuration? {
         guard let id = activeIDByCoreType[selectedCore] else { return nil }
@@ -100,7 +101,7 @@ final class ConfigurationStore: ObservableObject {
         if let content { cfg.content = content }
         cfg.updatedAt = Date()
         save()
-        objectWillChange.send()
+        withMutation(keyPath: \.configurations) {}
         if renamed || cfg.coreType != oldType { publishEntities() }
     }
 
@@ -153,9 +154,13 @@ final class ConfigurationStore: ObservableObject {
         }
     }
 
-    nonisolated static func fetchConfig(from url: URL, timeout: TimeInterval = 60) async throws -> String {
+    nonisolated static func fetchConfig(
+        from url: URL,
+        core: CoreType,
+        timeout: TimeInterval = 60
+    ) async throws -> String {
         var request = URLRequest(url: url, timeoutInterval: timeout)
-        request.setValue("Everywhere/1.0 Clash/1.11.0", forHTTPHeaderField: "User-Agent")
+        request.setValue(subscriptionUserAgent(for: core), forHTTPHeaderField: "User-Agent")
         let (data, response) = try await URLSession.shared.data(for: request)
         if let http = response as? HTTPURLResponse, !(200...299).contains(http.statusCode) {
             throw SubscriptionError.http(http.statusCode)
@@ -166,11 +171,21 @@ final class ConfigurationStore: ObservableObject {
         return content
     }
 
+    nonisolated private static func subscriptionUserAgent(for core: CoreType) -> String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        let app = "Everywhere/\(version ?? "1.0")"
+        switch core {
+        case .mihomo: return "clash.meta/1.19.34 mihomo/1.19.34 \(app)"
+        case .singbox: return "SFI/1.14.4 (sing-box 1.14.4; \(app))"
+        case .xray: return app
+        }
+    }
+
     func refreshSubscription(_ cfg: Configuration, timeout: TimeInterval = 60) async throws {
         guard let raw = cfg.sourceURL, let url = URL(string: raw) else {
             throw SubscriptionError.notSubscribed
         }
-        let content = try await Self.fetchConfig(from: url, timeout: timeout)
+        let content = try await Self.fetchConfig(from: url, core: cfg.coreType, timeout: timeout)
         update(cfg, content: content)
     }
 

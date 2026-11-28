@@ -9,8 +9,8 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ConfigurationsView: View {
-    @ObservedObject private var store = ConfigurationStore.shared
-    @ObservedObject private var tunnel = TunnelManager.shared
+    private let store = ConfigurationStore.shared
+    private let tunnel = TunnelManager.shared
     @State private var pendingDelete: Configuration?
     @State private var blockedAlert = false
     @State private var fileImporting = false
@@ -51,7 +51,7 @@ struct ConfigurationsView: View {
         .navigationTitle("\(store.selectedCore.displayName) configurations")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .navigationBarTrailing) {
+            ToolbarItem(placement: .topBarTrailing) {
                 if isDownloading {
                     ProgressView()
                 } else {
@@ -110,7 +110,7 @@ struct ConfigurationsView: View {
     private func row(for config: Configuration) -> some View {
         HStack(spacing: 12) {
             Image(systemName: activeID == config.id ? "checkmark.circle.fill" : "circle")
-                .foregroundColor(activeID == config.id ? .accentColor : .secondary)
+                .foregroundStyle(activeID == config.id ? Color.accentColor : Color.secondary)
                 .font(.title3)
                 .onTapGesture {
                     activate(config)
@@ -223,7 +223,7 @@ struct ConfigurationsView: View {
         Task {
             defer { Task { @MainActor in isDownloading = false } }
             do {
-                let content = try await ConfigurationStore.fetchConfig(from: url)
+                let content = try await ConfigurationStore.fetchConfig(from: url, core: core)
                 let name = extractRemarks(from: content, fallbackUrl: url)
                 store.create(name: name, type: core, content: content, sourceURL: url.absoluteString)
             } catch {

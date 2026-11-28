@@ -5,8 +5,8 @@
 //  Created by NodePassProject on 11/15/26.
 //
 
-import Combine
 import Foundation
+import Observation
 
 enum DashboardPreferences {
     static let testURLKey = "dashboard.testURL"
@@ -30,7 +30,8 @@ enum DashboardPreferences {
 }
 
 @MainActor
-final class DashboardStore: ObservableObject {
+@Observable
+final class DashboardStore {
     let core: CoreType
     let backend: DashboardBackend
 
@@ -40,7 +41,7 @@ final class DashboardStore: ObservableObject {
     let rules: RulesModel
     let logs: LogsModel
 
-    private var isRunning = false
+    @ObservationIgnored private var isRunning = false
 
     init(core: CoreType, configID: UUID?) {
         let backend = DashboardBackendFactory.make(for: core, configID: configID)
@@ -96,14 +97,15 @@ private func keepConsuming<T>(
             if Task.isCancelled { return }
             onFailure(error)
         }
-        try? await Task.sleep(nanoseconds: 1_500_000_000)
+        try? await Task.sleep(for: .seconds(1.5))
     }
 }
 
 // MARK: - Overview
 
 @MainActor
-final class OverviewModel: ObservableObject {
+@Observable
+final class OverviewModel {
     enum Link: Equatable {
         case connecting
         case connected
@@ -118,23 +120,23 @@ final class OverviewModel: ObservableObject {
 
     static let historyLength = 60
 
-    @Published private(set) var link: Link = .connecting
-    @Published private(set) var version: String?
-    @Published private(set) var rate = TrafficSample()
-    @Published private(set) var history = [TrafficSample](repeating: TrafficSample(), count: OverviewModel.historyLength)
-    @Published fileprivate(set) var totals: TrafficTotals?
-    @Published private(set) var outboundTraffic: [(tag: String, totals: TrafficTotals)] = []
-    @Published private(set) var runtime: ExtensionRuntime?
-    @Published fileprivate(set) var connectionCount: Int?
-    @Published private(set) var mode: String?
-    @Published private(set) var modes: [String] = []
-    @Published private(set) var busyTools: Set<DashboardFeature> = []
-    @Published var notice: Notice?
+    private(set) var link: Link = .connecting
+    private(set) var version: String?
+    private(set) var rate = TrafficSample()
+    private(set) var history = [TrafficSample](repeating: TrafficSample(), count: OverviewModel.historyLength)
+    fileprivate(set) var totals: TrafficTotals?
+    private(set) var outboundTraffic: [(tag: String, totals: TrafficTotals)] = []
+    private(set) var runtime: ExtensionRuntime?
+    fileprivate(set) var connectionCount: Int?
+    private(set) var mode: String?
+    private(set) var modes: [String] = []
+    private(set) var busyTools: Set<DashboardFeature> = []
+    var notice: Notice?
 
-    fileprivate var totalsFromTrafficStream = false
+    @ObservationIgnored fileprivate var totalsFromTrafficStream = false
 
     private let backend: DashboardBackend
-    private var tasks: [Task<Void, Never>] = []
+    @ObservationIgnored private var tasks: [Task<Void, Never>] = []
 
     init(backend: DashboardBackend) {
         self.backend = backend
@@ -152,7 +154,7 @@ final class OverviewModel: ObservableObject {
         tasks.append(Task { [weak self] in
             while !Task.isCancelled {
                 await self?.refreshRuntime()
-                try? await Task.sleep(nanoseconds: 3_000_000_000)
+                try? await Task.sleep(for: .seconds(3))
             }
         })
         tasks.append(Task { [weak self] in
@@ -161,7 +163,7 @@ final class OverviewModel: ObservableObject {
                 if self.version == nil { self.version = try? await backend.version() }
                 await self.refreshMode()
                 if self.version != nil { return }
-                try? await Task.sleep(nanoseconds: 2_000_000_000)
+                try? await Task.sleep(for: .seconds(2))
             }
         })
     }
@@ -248,22 +250,23 @@ final class OverviewModel: ObservableObject {
 // MARK: - Proxies
 
 @MainActor
-final class ProxiesModel: ObservableObject {
-    @Published private(set) var topology = ProxyTopology()
-    @Published private(set) var isLoaded = false
-    @Published private(set) var loadError: String?
-    @Published private(set) var testingGroups: Set<String> = []
-    @Published private(set) var testingNodes: Set<String> = []
-    @Published private(set) var providers: [ProxyProvider] = []
-    @Published private(set) var busyProviders: Set<String> = []
-    @Published var expanded: Set<String> = []
-    @Published var actionError: String?
+@Observable
+final class ProxiesModel {
+    private(set) var topology = ProxyTopology()
+    private(set) var isLoaded = false
+    private(set) var loadError: String?
+    private(set) var testingGroups: Set<String> = []
+    private(set) var testingNodes: Set<String> = []
+    private(set) var providers: [ProxyProvider] = []
+    private(set) var busyProviders: Set<String> = []
+    var expanded: Set<String> = []
+    var actionError: String?
 
-    fileprivate weak var connections: ConnectionsModel?
+    @ObservationIgnored fileprivate weak var connections: ConnectionsModel?
 
     private let backend: DashboardBackend
-    private var failedLocally: Set<String> = []
-    private var refreshGeneration = 0
+    @ObservationIgnored private var failedLocally: Set<String> = []
+    @ObservationIgnored private var refreshGeneration = 0
 
     init(backend: DashboardBackend) {
         self.backend = backend
@@ -402,17 +405,18 @@ final class ProxiesModel: ObservableObject {
 // MARK: - Connections
 
 @MainActor
-final class ConnectionsModel: ObservableObject {
-    @Published private(set) var items: [ConnectionInfo] = []
-    @Published var isPaused = false
-    @Published var actionError: String?
+@Observable
+final class ConnectionsModel {
+    private(set) var items: [ConnectionInfo] = []
+    var isPaused = false
+    var actionError: String?
 
-    fileprivate var onSnapshot: ((ConnectionsSnapshot) -> Void)?
+    @ObservationIgnored fileprivate var onSnapshot: ((ConnectionsSnapshot) -> Void)?
 
     private let backend: DashboardBackend
-    private var task: Task<Void, Never>?
-    private var previous: [String: (upload: Int64, download: Int64)] = [:]
-    private var previousTime: Date?
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var previous: [String: (upload: Int64, download: Int64)] = [:]
+    @ObservationIgnored private var previousTime: Date?
 
     init(backend: DashboardBackend) {
         self.backend = backend
@@ -482,13 +486,14 @@ final class ConnectionsModel: ObservableObject {
 // MARK: - Rules
 
 @MainActor
-final class RulesModel: ObservableObject {
-    @Published private(set) var rules: [RoutingRule] = []
-    @Published private(set) var providers: [RuleProvider] = []
-    @Published private(set) var isLoaded = false
-    @Published private(set) var loadError: String?
-    @Published private(set) var busyProviders: Set<String> = []
-    @Published var actionError: String?
+@Observable
+final class RulesModel {
+    private(set) var rules: [RoutingRule] = []
+    private(set) var providers: [RuleProvider] = []
+    private(set) var isLoaded = false
+    private(set) var loadError: String?
+    private(set) var busyProviders: Set<String> = []
+    var actionError: String?
 
     private let backend: DashboardBackend
 
@@ -530,19 +535,20 @@ final class RulesModel: ObservableObject {
 // MARK: - Logs
 
 @MainActor
-final class LogsModel: ObservableObject {
+@Observable
+final class LogsModel {
     static let capacity = 500
 
-    @Published private(set) var entries: [LogEntry] = []
-    @Published var isPaused = false
-    @Published private(set) var level: LogLevel
+    private(set) var entries: [LogEntry] = []
+    var isPaused = false
+    private(set) var level: LogLevel
 
     private let backend: DashboardBackend
-    private var streamTask: Task<Void, Never>?
-    private var flushTask: Task<Void, Never>?
-    private var pending: [LogLine] = []
-    private var nextID = 0
-    private var isWanted = false
+    @ObservationIgnored private var streamTask: Task<Void, Never>?
+    @ObservationIgnored private var flushTask: Task<Void, Never>?
+    @ObservationIgnored private var pending: [LogLine] = []
+    @ObservationIgnored private var nextID = 0
+    @ObservationIgnored private var isWanted = false
 
     init(backend: DashboardBackend) {
         self.backend = backend
@@ -566,7 +572,7 @@ final class LogsModel: ObservableObject {
         }
         flushTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: 300_000_000)
+                try? await Task.sleep(for: .milliseconds(300))
                 self?.flush()
             }
         }

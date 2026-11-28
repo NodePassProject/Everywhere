@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct TunnelSettingsView: View {
-    @ObservedObject private var appState = AppState.shared
-    @ObservedObject private var tunnel = TunnelManager.shared
+    @Bindable private var appState = AppState.shared
+    private let tunnel = TunnelManager.shared
 
     private var settings: Binding<TunnelNetworkSettings> { $appState.tunnelNetworkSettings }
 
@@ -66,16 +66,16 @@ struct TunnelSettingsView: View {
         .navigationTitle("Tunnel")
         .navigationBarTitleDisplayMode(.inline)
         .tunnelSettingsPage()
-        .onChange(of: appState.tunnelIncludeAllNetworks) { _ in
+        .onChange(of: appState.tunnelIncludeAllNetworks) {
             Task { await tunnel.reconnect() }
         }
-        .onChange(of: appState.tunnelIncludeLocalNetworks) { _ in
+        .onChange(of: appState.tunnelIncludeLocalNetworks) {
             Task { await tunnel.reconnect() }
         }
-        .onChange(of: appState.tunnelIncludeAPNs) { _ in
+        .onChange(of: appState.tunnelIncludeAPNs) {
             Task { await tunnel.reconnect() }
         }
-        .onChange(of: appState.tunnelIncludeCellularServices) { _ in
+        .onChange(of: appState.tunnelIncludeCellularServices) {
             Task { await tunnel.reconnect() }
         }
     }
@@ -102,13 +102,13 @@ struct TunnelSettingsView: View {
 // MARK: - Page behavior
 
 private struct TunnelSettingsPage: ViewModifier {
-    @ObservedObject private var appState = AppState.shared
-    @ObservedObject private var tunnel = TunnelManager.shared
+    private let appState = AppState.shared
+    private let tunnel = TunnelManager.shared
 
     func body(content: Content) -> some View {
         content
             .disabled(tunnel.pendingReconnect)
-            .onChange(of: appState.tunnelNetworkSettings) { _ in
+            .onChange(of: appState.tunnelNetworkSettings) {
                 tunnel.reconnectSoon()
             }
     }

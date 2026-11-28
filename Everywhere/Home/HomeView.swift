@@ -9,10 +9,10 @@ import NetworkExtension
 import SwiftUI
 
 struct HomeView: View {
-    @ObservedObject private var appState = AppState.shared
-    @ObservedObject private var tunnel = TunnelManager.shared
-    @ObservedObject private var store = ConfigurationStore.shared
-    @ObservedObject private var router = AppRouter.shared
+    @Bindable private var appState = AppState.shared
+    private let tunnel = TunnelManager.shared
+    private let store = ConfigurationStore.shared
+    @Bindable private var router = AppRouter.shared
     @State private var coreSwitchBlocked = false
 
     var body: some View {
@@ -30,7 +30,7 @@ struct HomeView: View {
                             Text("Tunnel")
                             Spacer()
                             Text(statusText)
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                                 .animation(.default, value: statusText)
                         }
                     }
@@ -58,7 +58,7 @@ struct HomeView: View {
                             }
                             if store.selectedCore == core {
                                 Image(systemName: "checkmark")
-                                    .foregroundColor(.accentColor)
+                                    .foregroundStyle(.tint)
                                     .font(.caption.bold())
                             }
                         }
@@ -81,7 +81,7 @@ struct HomeView: View {
                                 .fixedSize()
                             Spacer()
                             Text(store.active?.name ?? "None")
-                                .foregroundColor(.secondary)
+                                .foregroundStyle(.secondary)
                                 .truncationMode(.middle)
                                 .animation(.default, value: store.active?.name)
                         }
@@ -105,7 +105,7 @@ struct HomeView: View {
                     }
                 }
             }
-            .onChange(of: appState.dashboardEnabled) { _ in
+            .onChange(of: appState.dashboardEnabled) {
                 Task { await tunnel.reconnect() }
             }
             .alert("Tunnel is running", isPresented: $coreSwitchBlocked) {

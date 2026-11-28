@@ -22,7 +22,7 @@ enum ProxySort: String, CaseIterable, Identifiable {
 }
 
 struct ProxiesView: View {
-    @ObservedObject var model: ProxiesModel
+    let model: ProxiesModel
 
     private enum Page: Hashable {
         case proxies, providers
@@ -58,7 +58,7 @@ struct ProxiesView: View {
         .searchable(text: $searchText, placement: .navigationBarDrawer(displayMode: .automatic))
         .refreshable { await model.refresh() }
         .toolbar {
-            ToolbarItemGroup(placement: .navigationBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 Menu {
                     Picker("Sort Nodes By", selection: $sort) {
                         ForEach(ProxySort.allCases) { Text($0.title).tag($0) }
@@ -82,7 +82,7 @@ struct ProxiesView: View {
             }
         }
         .sheet(isPresented: $showsSettings) {
-            NavigationView {
+            NavigationStack {
                 DashboardSettingsView(core: core)
                     .toolbar {
                         ToolbarItem(placement: .confirmationAction) {
@@ -90,7 +90,6 @@ struct ProxiesView: View {
                         }
                     }
             }
-            .navigationViewStyle(.stack)
         }
         .alert("Something went wrong", isPresented: actionErrorBinding, presenting: model.actionError) { _ in
             Button("OK", role: .cancel) {}
@@ -100,7 +99,7 @@ struct ProxiesView: View {
         .task {
             while !Task.isCancelled {
                 await model.refresh()
-                try? await Task.sleep(nanoseconds: 10_000_000_000)
+                try? await Task.sleep(for: .seconds(10))
             }
         }
     }
@@ -203,7 +202,7 @@ struct ProxiesView: View {
 private struct ProxyGroupCard: View {
     let group: ProxyGroup
     let members: [String]
-    @ObservedObject var model: ProxiesModel
+    let model: ProxiesModel
     let isExpanded: Bool
 
     private var topology: ProxyTopology { model.topology }
@@ -523,7 +522,7 @@ struct DashboardSettingsView: View {
                 TextField(DelayTestOptions.defaultURL, text: $testURL)
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
-                    .disableAutocorrection(true)
+                    .autocorrectionDisabled()
             } header: {
                 Text("Latency Test URL")
             }

@@ -8,11 +8,11 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @ObservedObject private var appState = AppState.shared
-    @ObservedObject private var tunnel = TunnelManager.shared
+    @Bindable private var appState = AppState.shared
+    private let tunnel = TunnelManager.shared
 
     var body: some View {
-        NavigationView {
+        NavigationStack {
             Form {
                 Section("VPN") {
                     Toggle(isOn: $appState.alwaysOnEnabled) {
@@ -74,10 +74,9 @@ struct SettingsView: View {
                 }
             }
             .navigationTitle("Settings")
-            .onChange(of: appState.alwaysOnEnabled) { newValue in
+            .onChange(of: appState.alwaysOnEnabled) { _, newValue in
                 Task { await tunnel.applyAlwaysOn(newValue) }
             }
         }
-        .navigationViewStyle(.stack)
     }
 }

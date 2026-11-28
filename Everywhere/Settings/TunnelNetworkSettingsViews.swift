@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - IPv4
 
 struct TunnelIPv4SettingsView: View {
-    @ObservedObject private var appState = AppState.shared
+    @Bindable private var appState = AppState.shared
 
     private var ipv4: Binding<TunnelNetworkSettings.IPv4> { $appState.tunnelNetworkSettings.ipv4 }
 
@@ -46,7 +46,7 @@ struct TunnelIPv4SettingsView: View {
 // MARK: - IPv6
 
 struct TunnelIPv6SettingsView: View {
-    @ObservedObject private var appState = AppState.shared
+    @Bindable private var appState = AppState.shared
 
     private var ipv6: Binding<TunnelNetworkSettings.IPv6> { $appState.tunnelNetworkSettings.ipv6 }
 
@@ -87,7 +87,7 @@ struct TunnelIPv6SettingsView: View {
 // MARK: - DNS
 
 struct TunnelDNSSettingsView: View {
-    @ObservedObject private var appState = AppState.shared
+    @Bindable private var appState = AppState.shared
 
     private var dns: Binding<TunnelNetworkSettings.DNS> { $appState.tunnelNetworkSettings.dns }
     private var current: TunnelNetworkSettings.DNS { appState.tunnelNetworkSettings.dns }
@@ -165,7 +165,7 @@ struct TunnelDNSSettingsView: View {
 // MARK: - Proxy
 
 struct TunnelProxySettingsView: View {
-    @ObservedObject private var appState = AppState.shared
+    @Bindable private var appState = AppState.shared
 
     private var proxy: Binding<TunnelNetworkSettings.Proxy> { $appState.tunnelNetworkSettings.proxy }
     private var current: TunnelNetworkSettings.Proxy { appState.tunnelNetworkSettings.proxy }
@@ -241,7 +241,7 @@ struct TunnelProxySettingsView: View {
 }
 
 struct TunnelProxyScriptView: View {
-    @ObservedObject private var appState = AppState.shared
+    private let appState = AppState.shared
 
     @State private var draft = ""
 
@@ -249,7 +249,7 @@ struct TunnelProxyScriptView: View {
         TextEditor(text: $draft)
             .font(.footnote.monospaced())
             .textInputAutocapitalization(.never)
-            .disableAutocorrection(true)
+            .autocorrectionDisabled()
             .padding(.horizontal, 12)
             .navigationTitle(Text(verbatim: "JavaScript"))
             .navigationBarTitleDisplayMode(.inline)

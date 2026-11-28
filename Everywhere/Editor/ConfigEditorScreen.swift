@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ConfigEditorScreen: View {
     @ObservedObject var configuration: Configuration
-    @ObservedObject private var store = ConfigurationStore.shared
+    private let store = ConfigurationStore.shared
     @State private var draft: String = ""
 
     var body: some View {
@@ -18,7 +18,7 @@ struct ConfigEditorScreen: View {
             .navigationTitle(configuration.name.isEmpty ? "Configuration" : configuration.name)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
-                ToolbarItem(placement: .navigationBarTrailing) {
+                ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Button {
                             draft = configuration.coreType.defaultConfig

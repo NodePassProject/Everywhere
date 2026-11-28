@@ -26,14 +26,14 @@ struct SettingTextField: View {
                 .multilineTextAlignment(.trailing)
                 .keyboardType(keyboardType)
                 .textInputAutocapitalization(.never)
-                .disableAutocorrection(true)
+                .autocorrectionDisabled()
                 .foregroundStyle(isValid ? Color.primary : Color.red)
                 .focused($isFocused)
                 .onSubmit(commit)
         }
         .onAppear { draft = value }
-        .onChange(of: value) { draft = $0 }
-        .onChange(of: isFocused) { focused in
+        .onChange(of: value) { _, newValue in draft = newValue }
+        .onChange(of: isFocused) { _, focused in
             if !focused { commit() }
         }
     }
@@ -106,7 +106,7 @@ struct EditableListSection: View {
                     .font(.body.monospaced())
                     .keyboardType(.URL)
                     .textInputAutocapitalization(.never)
-                    .disableAutocorrection(true)
+                    .autocorrectionDisabled()
                     .onSubmit(add)
             }
         }

@@ -8,10 +8,10 @@
 import SwiftUI
 
 struct ContentView: View {
-    @ObservedObject private var tunnel = TunnelManager.shared
-    @ObservedObject private var store = ConfigurationStore.shared
-    @ObservedObject private var appState = AppState.shared
-    @ObservedObject private var router = AppRouter.shared
+    private let tunnel = TunnelManager.shared
+    private let store = ConfigurationStore.shared
+    private let appState = AppState.shared
+    @Bindable private var router = AppRouter.shared
 
     private var showsDashboard: Bool {
         tunnel.coreRunning && appState.dashboardEnabled && !appState.dashboardHidden
@@ -34,7 +34,7 @@ struct ContentView: View {
             }
         }
         .animation(.default, value: showsDashboard)
-        .onChange(of: tunnel.coreRunning) { running in
+        .onChange(of: tunnel.coreRunning) { _, running in
             if !running { appState.dashboardHidden = false }
         }
     }

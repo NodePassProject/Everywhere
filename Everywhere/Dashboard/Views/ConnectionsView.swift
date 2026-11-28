@@ -25,7 +25,7 @@ enum ConnectionSort: String, CaseIterable, Identifiable {
 }
 
 struct ConnectionsView: View {
-    @ObservedObject var model: ConnectionsModel
+    let model: ConnectionsModel
     let core: CoreType
 
     @State private var searchText = ""
@@ -106,7 +106,7 @@ struct ConnectionsView: View {
         }
         .searchable(text: $searchText)
         .toolbar {
-            ToolbarItemGroup(placement: .navigationBarTrailing) {
+            ToolbarItemGroup(placement: .topBarTrailing) {
                 Button {
                     model.isPaused.toggle()
                 } label: {
@@ -197,7 +197,7 @@ private struct ConnectionRow: View {
 // MARK: - Detail
 
 struct ConnectionDetailView: View {
-    @ObservedObject var model: ConnectionsModel
+    let model: ConnectionsModel
     let id: String
     let snapshot: ConnectionInfo
 

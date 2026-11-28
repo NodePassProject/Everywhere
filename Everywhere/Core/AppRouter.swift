@@ -5,15 +5,16 @@
 //  Created by NodePassProject on 11/26/26.
 //
 
-import Combine
 import Foundation
+import Observation
 
 enum HomeRoute: Hashable {
     case configurations
     case editor(UUID)
 }
 
-final class AppRouter: ObservableObject {
+@Observable
+final class AppRouter {
     static let shared = AppRouter()
 
     enum Tab: Hashable {
@@ -21,13 +22,12 @@ final class AppRouter: ObservableObject {
         case settings
     }
 
-    @Published var tab: Tab = .home
-    @Published var homePath: [HomeRoute] = []
+    var tab: Tab = .home
+    var homePath: [HomeRoute] = []
 
     private init() {}
 
     func open(_ configuration: Configuration) {
-        // The dashboard covers the tabs while the core is running.
         AppState.shared.dashboardHidden = true
         tab = .home
         let editor = HomeRoute.editor(configuration.id)

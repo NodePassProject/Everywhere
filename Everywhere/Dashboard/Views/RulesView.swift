@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct RulesView: View {
-    @ObservedObject var model: RulesModel
+    let model: RulesModel
 
     private enum Page: Hashable {
         case rules, providers

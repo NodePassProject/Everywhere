@@ -5,41 +5,42 @@
 //  Created by NodePassProject on 5/2/26.
 //
 
-import Combine
 import Foundation
+import Observation
 
-final class AppState: ObservableObject {
+@Observable
+final class AppState {
     static let shared = AppState()
 
-    @Published var alwaysOnEnabled: Bool {
+    var alwaysOnEnabled: Bool {
         didSet { EVCore.setAlwaysOnEnabled(alwaysOnEnabled) }
     }
 
-    @Published var tunnelNetworkSettings: TunnelNetworkSettings {
+    var tunnelNetworkSettings: TunnelNetworkSettings {
         didSet { EVCore.setTunnelNetworkSettings(tunnelNetworkSettings) }
     }
 
-    @Published var tunnelIncludeAllNetworks: Bool {
+    var tunnelIncludeAllNetworks: Bool {
         didSet { EVCore.setTunnelIncludeAllNetworks(tunnelIncludeAllNetworks) }
     }
 
-    @Published var tunnelIncludeLocalNetworks: Bool {
+    var tunnelIncludeLocalNetworks: Bool {
         didSet { EVCore.setTunnelIncludeLocalNetworks(tunnelIncludeLocalNetworks) }
     }
 
-    @Published var tunnelIncludeAPNs: Bool {
+    var tunnelIncludeAPNs: Bool {
         didSet { EVCore.setTunnelIncludeAPNs(tunnelIncludeAPNs) }
     }
 
-    @Published var tunnelIncludeCellularServices: Bool {
+    var tunnelIncludeCellularServices: Bool {
         didSet { EVCore.setTunnelIncludeCellularServices(tunnelIncludeCellularServices) }
     }
     
-    @Published var dashboardEnabled: Bool {
+    var dashboardEnabled: Bool {
         didSet { EVCore.setDashboardEnabled(dashboardEnabled) }
     }
 
-    @Published var dashboardHidden = false
+    var dashboardHidden = false
 
     private init() {
         self.alwaysOnEnabled = EVCore.getAlwaysOnEnabled()

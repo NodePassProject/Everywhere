@@ -8,12 +8,12 @@
 import SwiftUI
 
 struct DashboardView: View {
-    @StateObject private var store: DashboardStore
+    @State private var store: DashboardStore
     @Environment(\.scenePhase) private var scenePhase
 
     @MainActor
     init(core: CoreType, configID: UUID?) {
-        _store = StateObject(wrappedValue: DashboardStore(core: core, configID: configID))
+        _store = State(initialValue: DashboardStore(core: core, configID: configID))
     }
 
     var body: some View {
@@ -36,7 +36,7 @@ struct DashboardView: View {
         }
         .onAppear { store.start() }
         .onDisappear { store.stop() }
-        .onChange(of: scenePhase) { phase in
+        .onChange(of: scenePhase) { _, phase in
             if phase == .active { store.start() } else { store.stop() }
         }
     }
@@ -46,10 +46,9 @@ struct DashboardView: View {
         systemImage: String,
         @ViewBuilder content: () -> Content
     ) -> some View {
-        NavigationView {
+        NavigationStack {
             content()
         }
-        .navigationViewStyle(.stack)
         .tabItem { Label(title, systemImage: systemImage) }
     }
 }
