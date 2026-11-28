@@ -228,7 +228,7 @@ struct OverviewView: View {
         } else {
             let selection = Binding(
                 get: { model.mode ?? "" },
-                set: { model.setMode($0) }
+                set: { mode in Task { model.setMode(mode) } }
             )
             if model.modes.count <= 4 {
                 Picker("Outbound Mode", selection: selection) {

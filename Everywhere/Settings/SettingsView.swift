@@ -11,6 +11,16 @@ struct SettingsView: View {
     @Bindable private var appState = AppState.shared
     private let tunnel = TunnelManager.shared
 
+    /// The policy page in the language the app is running in.
+    private static var privacyPolicyURL: URL {
+        let locale = switch Bundle.main.preferredLocalizations.first {
+        case "zh-Hans": "/zh"
+        case "ru": "/ru"
+        default: ""
+        }
+        return URL(string: "https://core-tutorial.everywhere-proxy.com\(locale)/everywhere/privacy/")!
+    }
+
     var body: some View {
         NavigationStack {
             Form {
@@ -40,7 +50,7 @@ struct SettingsView: View {
                 }
                 
                 Section("About") {
-                    Link(destination: URL(string: "https://core-tutorial.argsment.com")!) {
+                    Link(destination: URL(string: "https://core-tutorial.everywhere-proxy.com")!) {
                         HStack {
                             Label("Core Tutorial", systemImage: "book")
                             Spacer()
@@ -60,6 +70,15 @@ struct SettingsView: View {
                                     .resizable()
                                     .scaledToFit()
                             }
+                            Spacer()
+                            Image(systemName: "arrow.up.right")
+                                .font(.footnote.bold())
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Link(destination: Self.privacyPolicyURL) {
+                        HStack {
+                            Label("Privacy Policy", systemImage: "hand.raised")
                             Spacer()
                             Image(systemName: "arrow.up.right")
                                 .font(.footnote.bold())

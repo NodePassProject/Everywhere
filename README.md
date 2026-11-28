@@ -2,7 +2,7 @@
 
 <div>
     <a href="https://apps.apple.com/app/id6766003090">
-        <img width="100" height="100" alt="Everywhere" src="https://storage.argsment.com/Everywhere-AppIcon-iOS.png" />
+        <img width="100" height="100" alt="Everywhere" src="https://storage.everywhere-proxy.com/Everywhere-AppIcon.png" />
     </a>
 </div>
 
@@ -16,7 +16,7 @@ configuration, pick the engine you trust, and flip a switch. That's it.
 
 <div>
     <a href="https://apps.apple.com/app/id6766003090">
-        <img width="128" src="https://storage.argsment.com/Download%20on%20the%20App%20Store.png" />
+        <img width="128" src="https://storage.everywhere-proxy.com/Download%20on%20the%20App%20Store.png" />
     </a>
 </div>
 
@@ -35,22 +35,22 @@ you move between them whenever you like.
 
 | Protocol         | Xray-core    | sing-box     | mihomo       | Everywhere   |
 |------------------|--------------|--------------|--------------|--------------|
-| VLESS            | [✓](https://core-tutorial.argsment.com/xray/vless) | [✓](https://core-tutorial.argsment.com/singbox/vless) | [✓](https://core-tutorial.argsment.com/mihomo/vless) | ✓ |
-| VMess            | [✓](https://core-tutorial.argsment.com/xray/vmess) | [✓](https://core-tutorial.argsment.com/singbox/vmess) | [✓](https://core-tutorial.argsment.com/mihomo/vmess) | ✓ |
-| Trojan           | [✓](https://core-tutorial.argsment.com/xray/trojan) | [✓](https://core-tutorial.argsment.com/singbox/trojan) | [✓](https://core-tutorial.argsment.com/mihomo/trojan) | ✓ |
-| Shadowsocks      | [✓](https://core-tutorial.argsment.com/xray/shadowsocks) | [✓](https://core-tutorial.argsment.com/singbox/shadowsocks) | [✓](https://core-tutorial.argsment.com/mihomo/shadowsocks) | ✓ |
-| ShadowsocksR     | — | [✓](https://core-tutorial.argsment.com/singbox/ssr) | [✓](https://core-tutorial.argsment.com/mihomo/ssr) | ✓ |
-| Hysteria2        | [✓](https://core-tutorial.argsment.com/xray/hysteria2) | [✓](https://core-tutorial.argsment.com/singbox/hysteria2) | [✓](https://core-tutorial.argsment.com/mihomo/hysteria2) | ✓ |
-| WireGuard        | [✓](https://core-tutorial.argsment.com/xray/wireguard) | [✓](https://core-tutorial.argsment.com/singbox/wireguard) | [✓](https://core-tutorial.argsment.com/mihomo/wireguard) | ✓ |
-| Naive            | — | [✓](https://core-tutorial.argsment.com/singbox/naive) | — | — |
-| TUIC             | — | [✓](https://core-tutorial.argsment.com/singbox/tuic) (v5) | [✓](https://core-tutorial.argsment.com/mihomo/tuic) (v4 + v5) | ✓ (v4 + v5) |
-| AnyTLS           | — | [✓](https://core-tutorial.argsment.com/singbox/anytls) | [✓](https://core-tutorial.argsment.com/mihomo/anytls) | ✓ |
-| Sudoku           | — | — | [✓](https://core-tutorial.argsment.com/mihomo/sudoku) | ✓ |
-| Tor              | — | [✓](https://core-tutorial.argsment.com/singbox/tor) | — | ✓ |
-| SSH              | — | [✓](https://core-tutorial.argsment.com/singbox/ssh) | [✓](https://core-tutorial.argsment.com/mihomo/ssh) | ✓ |
-| SOCKS            | [✓](https://core-tutorial.argsment.com/xray/http-socks) | [✓](https://core-tutorial.argsment.com/singbox/http-socks) | [✓](https://core-tutorial.argsment.com/mihomo/http-socks) | ✓ |
-| HTTP             | [✓](https://core-tutorial.argsment.com/xray/http-socks) | [✓](https://core-tutorial.argsment.com/singbox/http-socks) | [✓](https://core-tutorial.argsment.com/mihomo/http-socks) | ✓ |
-| Tailscale        | — | [✓](https://core-tutorial.argsment.com/singbox/tailscale) | [✓](https://core-tutorial.argsment.com/mihomo/tailscale) | ✓ |
+| VLESS            | [✓](https://core-tutorial.everywhere-proxy.com/xray/vless) | [✓](https://core-tutorial.everywhere-proxy.com/singbox/vless) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/vless) | ✓ |
+| VMess            | [✓](https://core-tutorial.everywhere-proxy.com/xray/vmess) | [✓](https://core-tutorial.everywhere-proxy.com/singbox/vmess) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/vmess) | ✓ |
+| Trojan           | [✓](https://core-tutorial.everywhere-proxy.com/xray/trojan) | [✓](https://core-tutorial.everywhere-proxy.com/singbox/trojan) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/trojan) | ✓ |
+| Shadowsocks      | [✓](https://core-tutorial.everywhere-proxy.com/xray/shadowsocks) | [✓](https://core-tutorial.everywhere-proxy.com/singbox/shadowsocks) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/shadowsocks) | ✓ |
+| ShadowsocksR     | — | [✓](https://core-tutorial.everywhere-proxy.com/singbox/ssr) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/ssr) | ✓ |
+| Hysteria2        | [✓](https://core-tutorial.everywhere-proxy.com/xray/hysteria2) | [✓](https://core-tutorial.everywhere-proxy.com/singbox/hysteria2) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/hysteria2) | ✓ |
+| WireGuard        | [✓](https://core-tutorial.everywhere-proxy.com/xray/wireguard) | [✓](https://core-tutorial.everywhere-proxy.com/singbox/wireguard) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/wireguard) | ✓ |
+| Naive            | — | [✓](https://core-tutorial.everywhere-proxy.com/singbox/naive) | — | — |
+| TUIC             | — | [✓](https://core-tutorial.everywhere-proxy.com/singbox/tuic) (v5) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/tuic) (v4 + v5) | ✓ (v4 + v5) |
+| AnyTLS           | — | [✓](https://core-tutorial.everywhere-proxy.com/singbox/anytls) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/anytls) | ✓ |
+| Sudoku           | — | — | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/sudoku) | ✓ |
+| Tor              | — | [✓](https://core-tutorial.everywhere-proxy.com/singbox/tor) | — | ✓ |
+| SSH              | — | [✓](https://core-tutorial.everywhere-proxy.com/singbox/ssh) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/ssh) | ✓ |
+| SOCKS            | [✓](https://core-tutorial.everywhere-proxy.com/xray/http-socks) | [✓](https://core-tutorial.everywhere-proxy.com/singbox/http-socks) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/http-socks) | ✓ |
+| HTTP             | [✓](https://core-tutorial.everywhere-proxy.com/xray/http-socks) | [✓](https://core-tutorial.everywhere-proxy.com/singbox/http-socks) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/http-socks) | ✓ |
+| Tailscale        | — | [✓](https://core-tutorial.everywhere-proxy.com/singbox/tailscale) | [✓](https://core-tutorial.everywhere-proxy.com/mihomo/tailscale) | ✓ |
 
 ## Supported Cores
 
@@ -154,7 +154,7 @@ Huge thanks to everyone who maintains them.
 <table>
 <tr>
 <td width="100" valign="middle">
-<a href="https://apps.apple.com/us/app/id6758235178"><img width="80" height="80" alt="Anywhere" src="https://storage.argsment.com/Anywhere-AppIcon-iOS.png" /></a>
+<a href="https://apps.apple.com/us/app/id6758235178"><img width="80" height="80" alt="Anywhere" src="https://storage.everywhere-proxy.com/Anywhere-AppIcon.png" /></a>
 </td>
 <td valign="middle">
 <a href="https://github.com/NodePassProject/Anywhere"><b>Anywhere</b></a><br>
