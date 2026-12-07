@@ -190,4 +190,41 @@ nonisolated final class EVCore {
               all.removeValue(forKey: configID.uuidString) != nil else { return }
         userDefaults.set(all, forKey: UserDefaultsKey.xraySelections)
     }
+
+    // MARK: - Tunnel Start Failure
+
+    // A file, not a defaults key: the app reads it the moment the tunnel
+    // disconnects, before defaults written by the extension have synced over.
+    private static var tunnelStartFailureURL: URL {
+        containerURL.appendingPathComponent("tunnel-start-failure.json")
+    }
+
+    static func setTunnelStartFailure(_ failure: TunnelStartFailure?) {
+        let url = tunnelStartFailureURL
+        guard let failure, let data = try? JSONEncoder().encode(failure) else {
+            try? FileManager.default.removeItem(at: url)
+            return
+        }
+        try? data.write(to: url, options: .atomic)
+    }
+
+    static func takeTunnelStartFailure() -> TunnelStartFailure? {
+        let url = tunnelStartFailureURL
+        guard let data = try? Data(contentsOf: url) else { return nil }
+        try? FileManager.default.removeItem(at: url)
+        return try? JSONDecoder().decode(TunnelStartFailure.self, from: data)
+    }
+}
+
+/// Why the Network Extension could not start the tunnel, left for the app to show.
+nonisolated struct TunnelStartFailure: Codable, Sendable {
+    enum Stage: String, Codable, Sendable {
+        case configuration
+        case networkSettings
+        case interface
+        case core
+    }
+
+    var stage: Stage
+    var detail: String
 }

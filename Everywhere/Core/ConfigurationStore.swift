@@ -176,7 +176,7 @@ final class ConfigurationStore {
         let app = "Everywhere/\(version ?? "1.0")"
         switch core {
         case .mihomo: return "clash.meta/1.19.34 mihomo/1.19.34 \(app)"
-        case .singbox: return "SFI/1.14.4 (sing-box 1.14.4; \(app))"
+        case .singbox: return "SFI/1.14.7 (sing-box 1.14.7; \(app))"
         case .xray: return app
         }
     }

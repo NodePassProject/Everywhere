@@ -76,7 +76,10 @@ enum MihomoNormalizer: CoreNormalizer {
                                 let next = lines[i]
                                 if isColumnZeroContent(next) { break }
                                 let trimmed = next.trimmingCharacters(in: .whitespaces)
-                                if trimmed.isEmpty || leadingWhitespaceCount(next) > indent {
+                                let nextIndent = leadingWhitespaceCount(next)
+                                // A list may sit at its key's own indent ("key:" then "- item").
+                                let isUnindentedItem = nextIndent == indent && (trimmed == "-" || trimmed.hasPrefix("- "))
+                                if trimmed.isEmpty || nextIndent > indent || isUnindentedItem {
                                     i += 1
                                     continue
                                 }

@@ -6,8 +6,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/NodePassProject/EverywhereCore",
       "state" : {
-        "revision" : "4a414ab2c8c666f211e0525d7b8b6e6f37885b37",
-        "version" : "2026.11.15"
+        "revision" : "618dffd7d04f4b4d61eba31703099840d7b0a058",
+        "version" : "2026.12.02"
       }
     },
     {

@@ -61,16 +61,18 @@ final class TunnelManager {
 
     func setEnabled(_ on: Bool, configuration: Configuration?) async {
         guard let configuration else {
-            lastError = "No configuration is active."
+            lastError = String(localized: "No configuration is active.")
             return
         }
         do {
             if on {
+                // Cleared before starting: a failed start reports its reason later.
+                lastError = nil
                 try await start(configuration: configuration)
             } else {
                 try await stop()
+                lastError = nil
             }
-            lastError = nil
         } catch {
             lastError = error.localizedDescription
         }
@@ -193,6 +195,37 @@ final class TunnelManager {
         lastError = nil
     }
 
+    // MARK: - Start failures
+
+    /// Picks up a start that failed while the app was not watching (on-demand,
+    /// the widget, Control Center).
+    func checkStartFailure() async {
+        await ensureLoaded()
+        guard reportStartFailure() else { return }
+        await pauseOnDemand()
+    }
+
+    private func reportStartFailure() -> Bool {
+        guard let failure = EVCore.takeTunnelStartFailure() else { return false }
+        lastError = switch failure.stage {
+        case .configuration:
+            String(localized: "The configuration could not be loaded: \(failure.detail)")
+        case .networkSettings:
+            String(localized: "The tunnel settings could not be applied: \(failure.detail)")
+        case .interface:
+            String(localized: "The tunnel interface is not available.")
+        case .core:
+            String(localized: "The core failed to start: \(failure.detail)")
+        }
+        return true
+    }
+
+    /// On-demand would keep retrying a start that fails the same way every time.
+    private func pauseOnDemand() async {
+        guard manager?.isOnDemandEnabled == true else { return }
+        try? await disableTunnel()
+    }
+
     // MARK: - Provider messages
 
     nonisolated enum MessageError: LocalizedError {
@@ -284,7 +317,11 @@ final class TunnelManager {
         let previous = status
         status = connection.status
         scheduleTransitionTimeout(for: connection.status)
-        trackConnectFailures(previous: previous, current: connection.status)
+        if !connection.status.isOnOrTurningOn, reportStartFailure() {
+            Task { await pauseOnDemand() }
+        } else {
+            trackConnectFailures(previous: previous, current: connection.status)
+        }
         if !connection.status.isTransitioning { TunnelWidgets.reload() }
         if connection.status == .connected {
             didConnect = true
@@ -308,7 +345,7 @@ final class TunnelManager {
               current == .disconnected || current == .disconnecting else { return }
         Task { try? await self.disableTunnel() }
         if lastError == nil {
-            lastError = "Connection failed. On-demand was disabled — re-enable the tunnel to retry."
+            lastError = String(localized: "Connection failed. On-demand was disabled — re-enable the tunnel to retry.")
         }
     }
 
@@ -328,7 +365,7 @@ final class TunnelManager {
         do {
             try await disableTunnel()
             if lastError == nil {
-                lastError = "Tunnel reset after timing out. Check the configuration and try again."
+                lastError = String(localized: "Tunnel reset after timing out. Check the configuration and try again.")
             }
         } catch {
             lastError = error.localizedDescription
@@ -340,21 +377,10 @@ final class TunnelManager {
         let message: [String: Any] = ["type": "core-status"]
         guard let data = try? JSONSerialization.data(withJSONObject: message) else { return }
         try? session.sendProviderMessage(data) { [weak self] response in
-            guard let self,
-                  let response,
-                  let json = try? JSONSerialization.jsonObject(with: response) as? [String: Any]
-            else { return }
-            let running = json["running"] as? Bool ?? true
-            let error = json["error"] as? String
+            guard let self, response != nil else { return }
             Task { @MainActor in
                 guard self.status == .connected else { return }
-                if running {
-                    self.coreRunning = true
-                } else {
-                    self.coreRunning = false
-                    self.lastError = error ?? "Core failed to start."
-                    Task { try? await self.disableTunnel() }
-                }
+                self.coreRunning = true
             }
         }
     }

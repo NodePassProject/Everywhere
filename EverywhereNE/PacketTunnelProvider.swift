@@ -12,8 +12,6 @@ import NetworkExtension
 import os
 
 final class PacketTunnelProvider: NEPacketTunnelProvider {
-    private var coreError: String?
-    
     private var pathMonitor: NWPathMonitor?
     private let pathMonitorQueue = DispatchQueue(label: "com.argsment.Everywhere.pathMonitor", qos: .utility)
     private var pendingPathUpdate: DispatchWorkItem?
@@ -25,7 +23,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         let coreTypeRaw = (providerConfig["coreType"] as? String) ?? CoreType.xray.rawValue
         let coreType = CoreType(rawValue: coreTypeRaw) ?? .xray
         let networkSettings = EVCore.getTunnelNetworkSettings()
-        
+        EVCore.setTunnelStartFailure(nil)
+
         let configID: UUID
         let configContent: String
         do {
@@ -46,24 +45,24 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
                     : nil
             )
         } catch {
-            completionHandler(error)
+            completionHandler(Self.startFailure(.configuration, error))
             return
         }
 
         setTunnelNetworkSettings(networkSettings.makePacketTunnelSettings()) { [weak self] error in
             guard let self else { return }
             if let error {
-                completionHandler(error)
+                completionHandler(Self.startFailure(.networkSettings, error))
                 return
             }
 
             let fd = TunnelFD.lookup(for: self.packetFlow)
             if fd < 0 {
-                completionHandler(NSError(
+                completionHandler(Self.startFailure(.interface, NSError(
                     domain: "Everywhere",
                     code: -1,
                     userInfo: [NSLocalizedDescriptionKey: "could not obtain TUN file descriptor"]
-                ))
+                )))
                 return
             }
             
@@ -75,8 +74,13 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
 
             var coreErr: NSError?
             guard EvcoreStartCore(coreType.rawValue, configContent, Int(fd), networkSettings.mtu, &coreErr) else {
-                self.coreError = coreErr?.localizedDescription ?? "core failed to start"
-                completionHandler(nil)
+                // Failing the start takes the tunnel down again. Reporting success
+                // here would leave the device routed into a tunnel with no core.
+                completionHandler(Self.startFailure(.core, coreErr ?? NSError(
+                    domain: "Everywhere",
+                    code: -4,
+                    userInfo: [NSLocalizedDescriptionKey: "core failed to start"]
+                )))
                 return
             }
             if coreType == .xray {
@@ -135,10 +139,8 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         }
         switch type {
         case "core-status":
-            var response: [String: Any] = ["running": coreError == nil]
-            if let err = coreError { response["error"] = err }
-            let data = try? JSONSerialization.data(withJSONObject: response)
-            completionHandler?(data)
+            // The tunnel only comes up once the core has started.
+            completionHandler?(try? JSONSerialization.data(withJSONObject: ["running": true]))
         case "runtime":
             var response: [String: Any] = [
                 "available": UInt64(os_proc_available_memory()),
@@ -159,6 +161,11 @@ final class PacketTunnelProvider: NEPacketTunnelProvider {
         default:
             completionHandler?(nil)
         }
+    }
+
+    private static func startFailure(_ stage: TunnelStartFailure.Stage, _ error: Error) -> Error {
+        EVCore.setTunnelStartFailure(TunnelStartFailure(stage: stage, detail: error.localizedDescription))
+        return error
     }
 
     private static func replayXraySelections(configID: UUID) {

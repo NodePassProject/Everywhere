@@ -19,8 +19,8 @@ enum XrayNormalizer: JSONCoreNormalizer {
             patched["protocol"] = "tun"
             patched["tag"] = everywhereTag
             var settings = (patched["settings"] as? [String: Any]) ?? [:]
-            settings["name"] = "utun"
-            settings["MTU"] = tunnel.mtu
+            setValue("utun", forKey: "name", in: &settings)
+            setValue(tunnel.mtu, forKey: "mtu", in: &settings)
             patched["settings"] = settings
             inbounds[first] = patched
             removeOtherTunInbounds(&inbounds, keep: first, typeKey: "protocol")
@@ -30,7 +30,7 @@ enum XrayNormalizer: JSONCoreNormalizer {
                 "protocol": "tun",
                 "settings": [
                     "name": "utun",
-                    "MTU": tunnel.mtu,
+                    "mtu": tunnel.mtu,
                 ],
             ])
         }
@@ -52,9 +52,25 @@ enum XrayNormalizer: JSONCoreNormalizer {
     
     private static func cappedLog(_ existing: [String: Any]?) -> [String: Any] {
         var log = existing ?? [:]
-        log["loglevel"] = cappedLevel(log["loglevel"] as? String, order: logOrder, floor: logFloor)
+        let level = value(forKey: "logLevel", in: log) as? String
+        setValue(cappedLevel(level, order: logOrder, floor: logFloor), forKey: "logLevel", in: &log)
         if let access = log["access"] as? String, isLogFilePath(access) { log["access"] = "" }
         if let error = log["error"] as? String, isLogFilePath(error) { log["error"] = "" }
         return log
+    }
+
+    // Xray matches JSON keys in any letter case, and `logLevel` and `mtu` have
+    // both been spelled differently (`loglevel`, `MTU`). Two spellings of one
+    // key in the same object would leave the result to key order.
+    private static func value(forKey key: String, in object: [String: Any]) -> Any? {
+        if let exact = object[key] { return exact }
+        return object.first { $0.key.caseInsensitiveCompare(key) == .orderedSame }?.value
+    }
+
+    private static func setValue(_ value: Any, forKey key: String, in object: inout [String: Any]) {
+        for existing in object.keys where existing.caseInsensitiveCompare(key) == .orderedSame {
+            object.removeValue(forKey: existing)
+        }
+        object[key] = value
     }
 }

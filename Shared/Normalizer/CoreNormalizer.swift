@@ -55,7 +55,7 @@ extension JSONCoreNormalizer {
         guard let data = content.data(using: .utf8) else { throw NormalizeError.notUTF8 }
         let parsed: Any
         do {
-            parsed = try JSONSerialization.jsonObject(with: data, options: [.mutableContainers])
+            parsed = try JSONSerialization.jsonObject(with: data, options: [.mutableContainers, .json5Allowed])
         } catch {
             throw NormalizeError.parseFailed(error.localizedDescription)
         }

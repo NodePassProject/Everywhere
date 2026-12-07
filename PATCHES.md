@@ -48,9 +48,10 @@ on both targets for the framework to load and the Go runtime to find
 its DNS resolver. The wire script is idempotent, so running it after
 an Xcode UI edit reasserts them.
 
-- `IPHONEOS_DEPLOYMENT_TARGET = 15.0` — the app's lower bound. Upstream
-  `EverywhereCore`'s `Package.swift` requires `.iOS(.v15)`, so this is
-  the floor.
+- `IPHONEOS_DEPLOYMENT_TARGET = 17.0` — the app's lower bound, set by
+  the app itself (Observation, App Intents, `NavigationStack`, string
+  catalogs). Upstream `EverywhereCore`'s `Package.swift` only requires
+  `.iOS(.v15)`.
 - `libresolv.tbd` linked into both `Everywhere` and `EverywhereNE` —
   the Go runtime's DNS resolver path on darwin pulls `res_*` symbols
   from `libresolv`.

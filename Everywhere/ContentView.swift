@@ -12,6 +12,7 @@ struct ContentView: View {
     private let store = ConfigurationStore.shared
     private let appState = AppState.shared
     @Bindable private var router = AppRouter.shared
+    @Environment(\.scenePhase) private var scenePhase
 
     private var showsDashboard: Bool {
         tunnel.coreRunning && appState.dashboardEnabled && !appState.dashboardHidden
@@ -36,6 +37,10 @@ struct ContentView: View {
         .animation(.default, value: showsDashboard)
         .onChange(of: tunnel.coreRunning) { _, running in
             if !running { appState.dashboardHidden = false }
+        }
+        .task { await tunnel.checkStartFailure() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { Task { await tunnel.checkStartFailure() } }
         }
     }
 }

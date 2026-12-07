@@ -4,7 +4,7 @@
 require 'xcodeproj'
 
 PROJECT_PATH       = File.expand_path('../Everywhere.xcodeproj', __dir__)
-DEPLOYMENT_TARGET  = '15.0'
+DEPLOYMENT_TARGET  = '17.0'
 SHARED_FOLDER      = 'Shared'
 
 EVERYWHERE_CORE_REPO        = 'https://github.com/NodePassProject/EverywhereCore'

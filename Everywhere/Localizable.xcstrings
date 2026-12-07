@@ -976,6 +976,28 @@
         }
       }
     },
+    "Connection failed. On-demand was disabled — re-enable the tunnel to retry." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Connection failed. On-demand was disabled — re-enable the tunnel to retry."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось подключиться. Автоподключение отключено — включите туннель снова, чтобы повторить попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连接失败。已暂停自动连接，重新开启隧道即可重试。"
+          }
+        }
+      }
+    },
     "Connections" : {
       "localizations" : {
         "en" : {
@@ -5010,6 +5032,28 @@
         }
       }
     },
+    "The configuration could not be loaded: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The configuration could not be loaded: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось загрузить конфигурацию: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法加载配置：%@"
+          }
+        }
+      }
+    },
     "The configuration no longer exists." : {
       "localizations" : {
         "en" : {
@@ -5094,6 +5138,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此专注模式开启期间使用的配置。"
+          }
+        }
+      }
+    },
+    "The core failed to start: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The core failed to start: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось запустить ядро: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "核心启动失败：%@"
           }
         }
       }
@@ -5274,6 +5340,28 @@
         }
       }
     },
+    "The tunnel interface is not available." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel interface is not available."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Интерфейс туннеля недоступен."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隧道接口不可用。"
+          }
+        }
+      }
+    },
     "The tunnel is disconnected." : {
       "localizations" : {
         "en" : {
@@ -5336,6 +5424,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隧道返回了意外的响应。"
+          }
+        }
+      }
+    },
+    "The tunnel settings could not be applied: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The tunnel settings could not be applied: %@"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не удалось применить настройки туннеля: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法应用隧道设置：%@"
           }
         }
       }
@@ -5578,6 +5688,28 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隧道正在运行"
+          }
+        }
+      }
+    },
+    "Tunnel reset after timing out. Check the configuration and try again." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tunnel reset after timing out. Check the configuration and try again."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Туннель сброшен из-за превышения времени ожидания. Проверьте конфигурацию и повторите попытку."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隧道连接超时，已重置。请检查配置后重试。"
           }
         }
       }
